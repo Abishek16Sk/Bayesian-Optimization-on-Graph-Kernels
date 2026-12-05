@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+venv/
+.ipynb_checkpoints/
+BO_kernel_npy/
+downloaded_datasets/
+*.zip
