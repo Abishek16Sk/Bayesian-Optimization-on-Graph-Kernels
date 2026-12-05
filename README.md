@@ -41,6 +41,8 @@ The saved run covers ten datasets: BZR_MD, COX2_MD, DHFR, MSRC_9, IMDB-MULTI, EN
 
 Open [RESULTS.md](RESULTS.md) for readable score tables and plots directly on GitHub. It does not depend on GitHub's notebook preview.
 
+Download the [project presentation](BOGK_Project_Presentation.pptx) for a short explanation of the paper, method, added features, and results.
+
 ### Open the runnable notebook
 
 Open [BOGK.ipynb](BOGK.ipynb) in Google Colab to view the workflow and run it again:
