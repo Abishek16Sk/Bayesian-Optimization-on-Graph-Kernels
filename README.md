@@ -1,62 +1,84 @@
 # Bayesian Optimization on Graph Kernels
 
-## About the project
+## About this project
 
-This project tests graph kernels for grouping similar graphs. It first checks each kernel on its own. Then Bayesian Optimization searches for a useful combination of kernels. Spectral Clustering uses that combination to create the final groups.
+This project is based on the BOGK method from Ouyang, Zhang, and Fan. BOGK combines graph similarity matrices and uses Bayesian Optimization to find useful combination settings for graph-level clustering.
 
-The project adds an automatic stopping rule, progress plots, runtime and memory information, and final cluster visualizations. The notebook includes the outputs from a completed run on ten datasets.
+We used the original project code as our starting point, then adapted it into a runnable, documented workflow. The notebook contains the saved results from a run on ten datasets. Tables and graphs are already visible when the notebook is opened.
 
-## View the results
+## Why we used this method
 
-Open [BOGK.ipynb](BOGK.ipynb) in Google Colab. The tables and graphs are already saved in the notebook, so they can be viewed without running the experiment again.
+Each graph kernel describes similarity between graphs in a different way. Choosing one kernel may miss useful patterns captured by another. BOGK combines multiple kernel similarity matrices and uses Bayesian Optimization to search for settings that produce better clusters. This helps reduce manual trial and error when selecting the kernel combination.
 
-The notebook shows:
+In our implementation, kernel matrices are thresholded and combined using weights. Spectral Clustering then assigns each graph to a cluster. The Bayesian Optimization objective is Silhouette Score. NMI and ACC are calculated to compare the resulting clusters with the provided dataset labels; they are reported as evaluation measures and are not used to guide the search.
 
-- Results for each graph kernel and the combined kernels
+## What we added
+
+The following additions make the project easier to run, inspect, and present:
+
+- **Adaptive stopping:** the search can stop after the minimum number of evaluations when the best Silhouette Score has not improved for a set number of tries. A maximum of 100 evaluations is kept as a safety limit.
+- **Progress tracking:** each optimization evaluation and best-so-far score are saved in a trace file and shown in convergence plots.
+- **Kernel-by-kernel baselines:** every available kernel is evaluated on its own, alongside a uniform combination and the optimized combination.
+- **More evaluation results:** Silhouette Score, NMI, and ACC are reported for the baseline and optimized stages.
+- **Runtime and memory profiling:** per-dataset runtime, memory use, evaluation count, and stopping reason are saved.
+- **Visible final clusters:** cluster assignments are saved as a CSV, and a spectral embedding plot is generated for every dataset.
+- **Input checks:** missing, malformed, or incorrectly shaped kernel files are recorded and skipped so valid inputs can still be processed.
+- **Colab notebook:** explanations, result tables, optimization plots, cluster plots, and profiling details are collected in one notebook with saved outputs.
+
+These additions support the experiment and its presentation. They should not be read as features claimed by the original paper.
+
+## Paper and implementation note
+
+This project is an implementation based on the paper below, with additional workflow and reporting features. The parameter search, data handling, and evaluation setup here may differ from the paper's exact experimental protocol, so the results should be described as results from this project implementation rather than an exact reproduction unless each paper setting has been independently matched.
+
+> Chao Ouyang, Haijun Zhang, and Jicong Fan. “BOGK: Bayesian Optimization-Driven Graph Kernel Ensemble for Graph-Level Clustering.” *IEEE Transactions on Knowledge and Data Engineering*, 2026. [IEEE Xplore record](https://ieeexplore.ieee.org/document/11367284).
+
+## Datasets and results
+
+The saved run covers ten datasets: BZR_MD, COX2_MD, DHFR, MSRC_9, IMDB-MULTI, ENZYMES, KKI, OHSU, Synthie, and tumblr_ct1. The available kernel count differs by dataset. Two malformed kernel files were skipped and are listed in the results folder.
+
+Open [BOGK.ipynb](BOGK.ipynb) in Google Colab to view:
+
+- Per-kernel, uniform-combination, and optimized-combination scores
 - Silhouette Score, NMI, and ACC
-- Bayesian Optimization progress and convergence plots
-- Final cluster plots for all ten datasets
-- Runtime, memory, and final cluster assignments
+- Average scores across datasets
+- Bayesian Optimization progress and per-dataset convergence plots
+- Final cluster visualizations and graph-level assignments
+- Runtime and memory information
 
-## How the method works
+## Run the notebook in Colab
 
-Bayesian Optimization tries different kernel weights and thresholds. It uses Silhouette Score to decide which combination to try next. NMI and ACC are also reported to help compare the results.
+The notebook's saved outputs can be viewed without running the experiment. To run it again:
 
-The search stops when the score has not improved for a set number of tries, after the minimum number of tries has been reached. It also has a maximum of 100 tries as a safety limit. This means the search can stop early when it no longer finds better results.
+1. Open `BOGK.ipynb` in Colab.
+2. Upload `BOGK_Colab_Data.zip` when prompted. It should contain `BO_kernel_npy/` and `downloaded_datasets/` folders.
+3. In the last code cell, set `RUN_FRESH_EXPERIMENT = True` and run it.
+4. Run the results cells again to display the new outputs.
 
-The ten datasets are BZR_MD, COX2_MD, DHFR, MSRC_9, IMDB-MULTI, ENZYMES, KKI, OHSU, Synthie, and tumblr_ct1. The number of available kernels differs by dataset.
+The data archive is about 87 MB and is not included in this repository.
 
-## Run it again in Colab
+## Run locally
 
-1. Open the notebook in Colab.
-2. To run a new experiment, upload `BOGK_Colab_Data.zip` when asked. It should contain the `BO_kernel_npy/` and `downloaded_datasets/` folders.
-3. In the last code cell, change `RUN_FRESH_EXPERIMENT` to `True` and run the cell.
-4. Run the results cells again to show the new tables and graphs.
-
-The data archive is about 87 MB and is not included in this repository. Two malformed kernel files were skipped in the saved run and are listed in the results folder.
-
-## Run it on your computer
-
-Install the required packages:
+Install the packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Put the `BO_kernel_npy/` and `downloaded_datasets/` folders beside the project, then run:
+Place `BO_kernel_npy/` and `downloaded_datasets/` beside the project, then run:
 
 ```bash
 python BOGK_Main.py
 ```
 
-The program saves its tables, plots, and other results in the `results/` folder. If your data folders are somewhere else, set `BOGK_KERNEL_DIR` and `BOGK_DATA_DIR` to their locations.
+Results are saved in `results/`. If your data folders are in other locations, set `BOGK_KERNEL_DIR` and `BOGK_DATA_DIR` to those paths.
 
-## Project files
+## Main files
 
-- `BOGK_Main.py` — main program
-- `BO_test5_more_kernels.py` — additional kernel implementation
-- `BOGK.ipynb` — Colab notebook with explanations and saved results
-- `results/` — metrics, plots, cluster assignments, and run details
-- `README_original.md` — original project notes
+- `BOGK_Main.py` — main experiment and result generation
+- `BO_test5_more_kernels.py` — original supporting implementation
+- `BOGK.ipynb` — Colab notebook and saved outputs
+- `results/` — metric tables, plots, cluster assignments, and run details
+- `README_original.md` — notes from the original project
 
-The project uses the original implementation as its starting point. Dataset and kernel files are not included; use them according to their original terms. See [LICENSE](LICENSE) for license information.
+Dataset and kernel files are not included. Use them according to their original terms. See [LICENSE](LICENSE) for license information.
