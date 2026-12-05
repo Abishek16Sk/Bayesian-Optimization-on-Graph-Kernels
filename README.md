@@ -37,7 +37,13 @@ This project is an implementation based on the paper below, with additional work
 
 The saved run covers ten datasets: BZR_MD, COX2_MD, DHFR, MSRC_9, IMDB-MULTI, ENZYMES, KKI, OHSU, Synthie, and tumblr_ct1. The available kernel count differs by dataset. Two malformed kernel files were skipped and are listed in the results folder.
 
-Open [BOGK.ipynb](BOGK.ipynb) in Google Colab to view:
+### View results directly on GitHub
+
+Open [RESULTS.md](RESULTS.md) for readable score tables and plots directly on GitHub. It does not depend on GitHub's notebook preview.
+
+### Open the runnable notebook
+
+Open [BOGK.ipynb](BOGK.ipynb) in Google Colab to view the workflow and run it again:
 
 - Per-kernel, uniform-combination, and optimized-combination scores
 - Silhouette Score, NMI, and ACC
